@@ -1,0 +1,36 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f0f4f8;
+}
+
+.app-header {
+  width: 100%;
+  padding: 48px 24px 32px;
+  text-align: center;
+}
+
+.app-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a202c;
+  letter-spacing: -0.02em;
+}
+
+.app-subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #718096;
+}
+
+.app-main {
+  width: 100%;
+  max-width: 480px;
+  padding: 0 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}

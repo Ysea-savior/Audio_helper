@@ -1,0 +1,122 @@
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a0aec0;
+  margin-bottom: 10px;
+}
+
+/* 识别文字 */
+.transcript-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.transcript-text {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #2d3748;
+}
+
+/* 推荐列表 */
+.places-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.place-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.place-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.place-index {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.place-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.place-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.place-address {
+  font-size: 13px;
+  color: #718096;
+}
+
+.place-distance {
+  font-size: 13px;
+  font-weight: 600;
+  color: #667eea;
+  flex-shrink: 0;
+}
+
+/* 播放按钮 */
+.play-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.play-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.play-btn:active {
+  transform: translateY(0);
+}
+
+.play-btn svg {
+  width: 18px;
+  height: 18px;
+}
