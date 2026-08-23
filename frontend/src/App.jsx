@@ -1,35 +1,60 @@
 import { useState } from 'react'
 import VoiceRecorder from './components/VoiceRecorder'
 import ResultPanel from './components/ResultPanel'
-import { uploadAudio, recognizeSpeech } from './api/meeting'
+import { uploadAudio, recognizeSpeech, extractInfo } from './api/meeting'
 import './App.css'
 
-const IDLE = { phase: 'idle', filename: null, transcript: null, error: null }
+const IDLE = {
+  phase: 'idle',
+  filename: null,
+  transcript: null,
+  extraction: null,
+  error: null,
+}
+
+function errMsg(err, fallback) {
+  return err?.response?.data?.detail ?? err?.message ?? fallback
+}
 
 export default function App() {
   const [state, setState] = useState(IDLE)
 
   async function handleAudioReady(blob) {
     // 第一步：上传保存
-    setState({ phase: 'uploading', filename: null, transcript: null, error: null })
+    setState({ ...IDLE, phase: 'uploading' })
     let filename
     try {
       const data = await uploadAudio(blob)
       filename = data.filename
     } catch (err) {
-      const msg = err?.response?.data?.detail ?? err.message ?? '上传失败，请重试'
-      setState({ phase: 'error', filename: null, transcript: null, error: msg })
+      setState({ ...IDLE, phase: 'error', error: errMsg(err, '上传失败，请重试') })
       return
     }
 
     // 第二步：语音识别
-    setState({ phase: 'recognizing', filename, transcript: null, error: null })
+    setState({ ...IDLE, phase: 'recognizing', filename })
+    let transcript
     try {
       const data = await recognizeSpeech(blob)
-      setState({ phase: 'done', filename, transcript: data.text, error: null })
+      transcript = data.text
     } catch (err) {
-      const msg = err?.response?.data?.detail ?? err.message ?? '语音识别失败，请重试'
-      setState({ phase: 'error', filename, transcript: null, error: msg })
+      setState({ ...IDLE, phase: 'error', filename, error: errMsg(err, '语音识别失败，请重试') })
+      return
+    }
+
+    // 第三步：信息提取
+    setState({ ...IDLE, phase: 'extracting', filename, transcript })
+    try {
+      const extraction = await extractInfo(transcript)
+      setState({ phase: 'done', filename, transcript, extraction, error: null })
+    } catch (err) {
+      setState({
+        phase: 'error',
+        filename,
+        transcript,
+        extraction: null,
+        error: errMsg(err, '地点信息提取失败，请重试'),
+      })
     }
   }
 
