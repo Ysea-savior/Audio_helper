@@ -88,6 +88,11 @@
   color: #2d3748;
 }
 
+.transcript-text--muted {
+  color: #a0aec0;
+  font-style: italic;
+}
+
 /* 推荐列表 */
 .places-section {
   background: #fff;
