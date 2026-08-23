@@ -9,9 +9,43 @@ const DEMO_PLACES = [
   { name: "皮爷咖啡 Peet's", address: '上城区延安路 180 号银泰百货 3F', distance: '2.8 km' },
 ]
 
-export default function ResultPanel() {
+function UploadStatus({ uploadState }) {
+  const { status, filename, error } = uploadState
+  if (status === 'idle') return null
+
+  return (
+    <section className="upload-status-section">
+      {status === 'uploading' && (
+        <div className="upload-status upload-status--loading">
+          <span className="upload-spinner" />
+          正在上传音频…
+        </div>
+      )}
+      {status === 'done' && (
+        <div className="upload-status upload-status--success">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z" clipRule="evenodd" />
+          </svg>
+          <span>上传成功：<code>{filename}</code></span>
+        </div>
+      )}
+      {status === 'error' && (
+        <div className="upload-status upload-status--error">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v4a1 1 0 002 0V5zm-1 8a1 1 0 100 2 1 1 0 000-2z" clipRule="evenodd" />
+          </svg>
+          {error}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export default function ResultPanel({ uploadState = { status: 'idle' } }) {
   return (
     <div className="result-panel">
+      <UploadStatus uploadState={uploadState} />
+
       <section className="transcript-section">
         <h2 className="section-title">识别结果</h2>
         <p className="transcript-text">{DEMO_TRANSCRIPT}</p>
