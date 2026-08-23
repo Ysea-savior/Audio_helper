@@ -1,21 +1,35 @@
 import { useState } from 'react'
 import VoiceRecorder from './components/VoiceRecorder'
 import ResultPanel from './components/ResultPanel'
-import { uploadAudio } from './api/meeting'
+import { uploadAudio, recognizeSpeech } from './api/meeting'
 import './App.css'
 
+const IDLE = { phase: 'idle', filename: null, transcript: null, error: null }
+
 export default function App() {
-  // status: 'idle' | 'uploading' | 'done' | 'error'
-  const [uploadState, setUploadState] = useState({ status: 'idle', filename: null, error: null })
+  const [state, setState] = useState(IDLE)
 
   async function handleAudioReady(blob) {
-    setUploadState({ status: 'uploading', filename: null, error: null })
+    // 第一步：上传保存
+    setState({ phase: 'uploading', filename: null, transcript: null, error: null })
+    let filename
     try {
       const data = await uploadAudio(blob)
-      setUploadState({ status: 'done', filename: data.filename, error: null })
+      filename = data.filename
     } catch (err) {
       const msg = err?.response?.data?.detail ?? err.message ?? '上传失败，请重试'
-      setUploadState({ status: 'error', filename: null, error: msg })
+      setState({ phase: 'error', filename: null, transcript: null, error: msg })
+      return
+    }
+
+    // 第二步：语音识别
+    setState({ phase: 'recognizing', filename, transcript: null, error: null })
+    try {
+      const data = await recognizeSpeech(blob)
+      setState({ phase: 'done', filename, transcript: data.text, error: null })
+    } catch (err) {
+      const msg = err?.response?.data?.detail ?? err.message ?? '语音识别失败，请重试'
+      setState({ phase: 'error', filename, transcript: null, error: msg })
     }
   }
 
@@ -28,7 +42,7 @@ export default function App() {
 
       <main className="app-main">
         <VoiceRecorder onAudioReady={handleAudioReady} />
-        <ResultPanel uploadState={uploadState} />
+        <ResultPanel state={state} />
       </main>
     </div>
   )
