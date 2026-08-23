@@ -5,6 +5,66 @@
   width: 100%;
 }
 
+/* 上传状态条 */
+.upload-status-section {
+  width: 100%;
+}
+
+.upload-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.upload-status svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.upload-status code {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 12px;
+  background: rgba(0,0,0,0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+.upload-status--loading {
+  background: #ebf4ff;
+  color: #2b6cb0;
+}
+
+.upload-status--success {
+  background: #f0fff4;
+  color: #276749;
+}
+
+.upload-status--error {
+  background: #fff5f5;
+  color: #c53030;
+}
+
+/* 加载动画 */
+.upload-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #bee3f8;
+  border-top-color: #2b6cb0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .section-title {
   font-size: 13px;
   font-weight: 600;
