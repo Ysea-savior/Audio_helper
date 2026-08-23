@@ -230,3 +230,16 @@
   width: 18px;
   height: 18px;
 }
+
+.play-btn--disabled,
+.play-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.play-btn--disabled:hover,
+.play-btn:disabled:hover {
+  opacity: 0.45;
+  transform: none;
+}

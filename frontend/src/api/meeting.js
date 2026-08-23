@@ -40,6 +40,26 @@ export async function extractInfo(text) {
 }
 
 /**
+ * 根据提取的地址和类别搜索中间地点
+ * @param {{ address_a: string, address_b: string, category: string }} extraction
+ * @returns {Promise<{ midpoint: {lng: number, lat: number}, places: Array }>}
+ */
+export async function searchPlaces(extraction) {
+  const response = await client.post('/search', extraction)
+  return response.data
+}
+
+/**
+ * 生成播报文案并合成语音，返回音频 Blob
+ * @param {{ places: Array<{name:string, address:string, distance:string}> }} data
+ * @returns {Promise<Blob>}
+ */
+export async function finalizeResult(data) {
+  const response = await client.post('/finalize', data, { responseType: 'blob' })
+  return response.data
+}
+
+/**
  * 发送录音，走完整流水线，接收后端返回的音频 Blob（后续实现）
  * @param {Blob} audioBlob
  * @returns {Promise<Blob>}

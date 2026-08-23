@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import VoiceRecorder from './components/VoiceRecorder'
 import ResultPanel from './components/ResultPanel'
-import { uploadAudio, recognizeSpeech, extractInfo } from './api/meeting'
+import { uploadAudio, recognizeSpeech, extractInfo, searchPlaces, finalizeResult } from './api/meeting'
 import './App.css'
 
 const IDLE = {
@@ -9,6 +9,8 @@ const IDLE = {
   filename: null,
   transcript: null,
   extraction: null,
+  places: null,
+  audioUrl: null,
   error: null,
 }
 
@@ -44,16 +46,49 @@ export default function App() {
 
     // 第三步：信息提取
     setState({ ...IDLE, phase: 'extracting', filename, transcript })
+    let extraction
     try {
-      const extraction = await extractInfo(transcript)
-      setState({ phase: 'done', filename, transcript, extraction, error: null })
+      extraction = await extractInfo(transcript)
+      setState({ ...IDLE, phase: 'searching', filename, transcript, extraction })
+    } catch (err) {
+      setState({ ...IDLE, phase: 'error', filename, transcript, error: errMsg(err, '地点信息提取失败，请重试') })
+      return
+    }
+
+    // 第四步：高德搜索
+    let places
+    try {
+      const data = await searchPlaces(extraction)
+      places = data.places
+      setState({ phase: 'finalizing', filename, transcript, extraction, places, audioUrl: null, error: null })
     } catch (err) {
       setState({
         phase: 'error',
         filename,
         transcript,
-        extraction: null,
-        error: errMsg(err, '地点信息提取失败，请重试'),
+        extraction,
+        places: null,
+        audioUrl: null,
+        error: errMsg(err, '周边地点搜索失败，请重试'),
+      })
+      return
+    }
+
+    // 第五步：生成播报语音
+    try {
+      const audioBlob = await finalizeResult({ places })
+      const audioUrl = URL.createObjectURL(audioBlob)
+      setState({ phase: 'done', filename, transcript, extraction, places, audioUrl, error: null })
+    } catch (err) {
+      // 语音合成失败不影响文字结果展示，只清空 audioUrl 并提示
+      setState({
+        phase: 'done',
+        filename,
+        transcript,
+        extraction,
+        places,
+        audioUrl: null,
+        error: errMsg(err, '语音播报生成失败，文字结果已显示'),
       })
     }
   }
