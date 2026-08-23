@@ -9,13 +9,14 @@ const DEMO_PLACES = [
 const PHASE_LABELS = {
   uploading: '正在上传音频…',
   recognizing: '正在识别语音…',
+  extracting: '正在提取地点信息…',
 }
 
 function StatusBar({ state }) {
-  const { phase, filename, transcript, error } = state
+  const { phase, filename, error } = state
   if (phase === 'idle') return null
 
-  if (phase === 'uploading' || phase === 'recognizing') {
+  if (phase in PHASE_LABELS) {
     return (
       <section className="upload-status-section">
         <div className="upload-status upload-status--loading">
@@ -33,7 +34,7 @@ function StatusBar({ state }) {
           <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z" clipRule="evenodd" />
           </svg>
-          <span>识别完成 &nbsp;·&nbsp; <code>{filename}</code></span>
+          <span>提取完成 &nbsp;·&nbsp; <code>{filename}</code></span>
         </div>
       </section>
     )
@@ -55,10 +56,34 @@ function StatusBar({ state }) {
   return null
 }
 
+function ExtractionCard({ extraction }) {
+  if (!extraction) return null
+  return (
+    <section className="extraction-section">
+      <h2 className="section-title">提取结果</h2>
+      <ul className="extraction-list">
+        <li className="extraction-item">
+          <span className="extraction-label">我的位置</span>
+          <span className="extraction-value">{extraction.address_a}</span>
+        </li>
+        <li className="extraction-item">
+          <span className="extraction-label">朋友位置</span>
+          <span className="extraction-value">{extraction.address_b}</span>
+        </li>
+        <li className="extraction-item">
+          <span className="extraction-label">碰面目的</span>
+          <span className="extraction-value extraction-value--tag">{extraction.category}</span>
+        </li>
+      </ul>
+    </section>
+  )
+}
+
 export default function ResultPanel({ state = { phase: 'idle' } }) {
-  const { phase, transcript } = state
-  const showTranscript = phase === 'done' && transcript
-  const showPlaceholder = phase === 'idle' || phase === 'error'
+  const { phase, transcript, extraction } = state
+  const isProcessing = phase in PHASE_LABELS
+  const showTranscript = transcript != null
+  const showPlaceholder = phase === 'idle'
 
   return (
     <div className="result-panel">
@@ -66,7 +91,7 @@ export default function ResultPanel({ state = { phase: 'idle' } }) {
 
       <section className="transcript-section">
         <h2 className="section-title">识别结果</h2>
-        {(phase === 'uploading' || phase === 'recognizing') && (
+        {isProcessing && !transcript && (
           <p className="transcript-text transcript-text--muted">识别中，请稍候…</p>
         )}
         {showTranscript && (
@@ -78,6 +103,8 @@ export default function ResultPanel({ state = { phase: 'idle' } }) {
           </p>
         )}
       </section>
+
+      <ExtractionCard extraction={extraction} />
 
       <section className="places-section">
         <h2 className="section-title">推荐碰面地点</h2>

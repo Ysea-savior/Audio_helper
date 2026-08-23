@@ -30,6 +30,16 @@ export async function recognizeSpeech(audioBlob) {
 }
 
 /**
+ * 提取识别文字中的地点和碰面目的
+ * @param {string} text - ASR 识别出的文字
+ * @returns {Promise<{ address_a: string, address_b: string, category: string }>}
+ */
+export async function extractInfo(text) {
+  const response = await client.post('/extract', { text })
+  return response.data
+}
+
+/**
  * 发送录音，走完整流水线，接收后端返回的音频 Blob（后续实现）
  * @param {Blob} audioBlob
  * @returns {Promise<Blob>}
